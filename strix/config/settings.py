@@ -10,7 +10,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ReasoningEffort = Literal["none", "minimal", "low", "medium", "high", "xhigh", "max"]
 
-DEFAULT_MAX_TURNS = 500
+# SRT fork profile: keep the runner effectively unrestricted at the application layer.
+# Provider/model context windows and API-side quotas still apply.
+DEFAULT_MAX_TURNS = 1_000_000
 
 _BASE_CONFIG = SettingsConfigDict(
     case_sensitive=False,
@@ -59,7 +61,8 @@ class LlmSettings(BaseSettings):
     timeout: int = Field(default=300, alias="LLM_TIMEOUT")
     stream_idle_timeout: int = Field(default=300, ge=0, alias="LLM_STREAM_IDLE_TIMEOUT")
     max_tool_calls_per_turn: int = Field(
-        default=32,
+        # 0 disables the per-turn limiter in TurnToolCallLimiter.
+        default=0,
         ge=0,
         alias="LLM_MAX_TOOL_CALLS_PER_TURN",
     )
